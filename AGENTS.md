@@ -1,6 +1,6 @@
 # devdeck
 
-A Beamer theme and a scaffolder for presentations that look like developer documentation. The theme comes from the orbit exam deck (`~/Developer/orbit-presentazione`), generalized.
+A Beamer theme and a scaffolder for presentations that look like developer documentation.
 
 ## Creating a presentation
 
@@ -40,6 +40,7 @@ Done when `./check` exits 0, every changed slide has been seen as an image from 
 
 - `template/`: everything `bin/new-deck` copies into a new deck. `devdeck.sty` is the single source of the theme; `it/main.tex` and `en/main.tex` are the example galleries; `AGENTS.md` is the deck's agent instructions (design rules, gotchas, build), with `@TITLE@` and `@LANGUAGE@` filled in by `new-deck`; `check` builds and renders a deck.
 - `bin/new-deck`: creates a deck. `bin/selftest`: scaffolds and builds both languages.
+- `docs/slides.png`: the README screenshot, slides 1, 4, 12 and 14 of an English deck titled `devdeck`, tiled 2x2 with `pdfjam --nup 2x2 --frame true` and rendered with `pdftoppm -r 120`. Regenerate it when those slides change.
 
 ### Rules
 

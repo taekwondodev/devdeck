@@ -6,27 +6,36 @@ A Beamer theme for presentations that look like developer documentation, and a c
 - Components for the usual technical slides: flows of panels, numbered features, cards, metrics, pipelines, code blocks, component, sequence and state diagrams, database schemas.
 - A gallery of example slides, in Italian or English, to copy and adapt.
 
+![Four slides of the English gallery: title, flow of panels, component diagram, state machine](docs/slides.png)
+
 ## Requirements
 
-- TeX Live with `latexmk` and pdfLaTeX (the `FiraSans`, `FiraMono`, `tcolorbox` and `kvoptions` packages ship with it)
-- poppler (`pdftoppm`, `pdfinfo`) for `./check`
+- A TeX distribution with pdfLaTeX and `latexmk`. A full TeX Live (or MacTeX) has every package; on a minimal one (BasicTeX, `texlive-latex-base`), install the rest:
+  ```sh
+  tlmgr install latexmk fira tcolorbox kvoptions
+  ```
+- poppler for `./check`: `brew install poppler` on macOS, `poppler-utils` on Debian and Ubuntu.
+- bash and perl, present on macOS and Linux.
 
 ## Install
 
 ```sh
-ln -s ~/Developer/devdeck/bin/new-deck ~/.local/bin/new-deck
+git clone https://github.com/taekwondodev/devdeck.git
+cd devdeck
+mkdir -p ~/.local/bin
+ln -s "$PWD/bin/new-deck" ~/.local/bin/new-deck
 ```
 
-The link puts `new-deck` on `PATH`; without it, run `~/Developer/devdeck/bin/new-deck`.
+The link puts `new-deck` on `PATH` if `~/.local/bin` is on it; otherwise run `bin/new-deck` from the clone.
 
 To have an agent write a presentation, start it in this repository: `AGENTS.md` tells it how to create the deck and agree on the content with you.
 
 ## Usage
 
 ```sh
-new-deck ~/Developer/my-talk          # asks language, title, subtitle, author, institution
-new-deck --lang en --title "My talk" ~/Developer/my-talk
-cd ~/Developer/my-talk
+new-deck my-talk                      # asks language, title, subtitle, author, institution
+new-deck --lang en --title "My talk" my-talk
+cd my-talk
 ./check                               # build main.pdf, fail on overfull boxes, render slides as PNG
 ```
 
@@ -55,3 +64,7 @@ The accent is the blue `1F6FEB`. To change it for one deck:
 ## Development
 
 `bin/selftest` scaffolds an Italian and an English deck, builds both and prints where the slides were rendered. See `AGENTS.md` for the rules of this repository.
+
+## License
+
+[MIT](LICENSE)
