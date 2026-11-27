@@ -61,9 +61,6 @@ The accent is the blue `1F6FEB`. To change it for one deck:
 
 `glow` is the lighter accent used on dark slides.
 
-## Development
-
-`bin/selftest` scaffolds an Italian and an English deck, builds both and prints where the slides were rendered. See `AGENTS.md` for the rules of this repository.
 
 ## License
 
