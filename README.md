@@ -17,11 +17,9 @@ A Beamer theme for presentations that look like developer documentation, and a c
 ln -s ~/Developer/devdeck/bin/new-deck ~/.local/bin/new-deck
 ```
 
-Optional, the agent skill for any agent that reads `~/.agents/skills` (or `~/.claude/skills`):
+The link puts `new-deck` on `PATH`; without it, run `~/Developer/devdeck/bin/new-deck`.
 
-```sh
-ln -s ~/Developer/devdeck/skills/devdeck ~/.agents/skills/devdeck
-```
+To have an agent write a presentation, start it in this repository: `AGENTS.md` tells it how to create the deck and agree on the content with you.
 
 ## Usage
 

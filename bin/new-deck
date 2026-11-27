@@ -13,7 +13,7 @@ options:
   --lang it|en        slide language (asked when missing in a terminal)
   --title TEXT        presentation title
   --subtitle TEXT     subtitle
-  --author TEXT       author (default: git config user.name)
+  --author TEXT       author
   --institute TEXT    institution, shown under the author
   --no-git            do not run git init
   -h, --help          show this help
@@ -65,13 +65,12 @@ case "$lang" in
   *) echo "new-deck: --lang must be it or en, not '$lang'" >&2; exit 2 ;;
 esac
 
-git_author=$(git config user.name 2>/dev/null || true)
 if [ "$lang" = it ]; then
   q_title="Titolo" q_subtitle="Sottotitolo" q_author="Autore" q_institute="Istituto"
-  d_title="Titolo" d_subtitle="Sottotitolo" d_author=${git_author:-Nome Cognome} d_institute="Istituto"
+  d_title="Titolo" d_subtitle="Sottotitolo" d_author="Nome Cognome" d_institute="Istituto"
 else
   q_title="Title" q_subtitle="Subtitle" q_author="Author" q_institute="Institution"
-  d_title="Title" d_subtitle="Subtitle" d_author=${git_author:-Your Name} d_institute="Institution"
+  d_title="Title" d_subtitle="Subtitle" d_author="Your Name" d_institute="Institution"
 fi
 
 ask() { # ask VAR QUESTION DEFAULT: prompt only when VAR is empty and a terminal is attached
