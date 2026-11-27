@@ -1,10 +1,17 @@
+<div align="center">
+
 # devdeck
 
-A Beamer theme for presentations that look like developer documentation, and a command that starts a new presentation from it in seconds.
+[![Beamer theme](https://img.shields.io/badge/Beamer-theme-1F6FEB?labelColor=0D1117)](template/devdeck.sty)
+![Slides: dark titles, light content](https://img.shields.io/badge/slides-dark%20titles%20%C2%B7%20light%20content-1F6FEB?labelColor=0D1117)
+![Fonts: Fira Sans, Fira Mono](https://img.shields.io/badge/fonts-Fira%20Sans%20%C2%B7%20Fira%20Mono-1F6FEB?labelColor=0D1117)
+[![Gallery: Italian, English](https://img.shields.io/badge/gallery-Italian%20%C2%B7%20English-1F6FEB?labelColor=0D1117)](template)
+[![Components: panels, cards, metrics, pipelines, code, diagrams, schemas](https://img.shields.io/badge/components-panels%20%C2%B7%20cards%20%C2%B7%20metrics%20%C2%B7%20pipelines%20%C2%B7%20code%20%C2%B7%20diagrams%20%C2%B7%20schemas-1F6FEB?labelColor=0D1117)](template/devdeck.sty)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1F6FEB?labelColor=0D1117)](LICENSE)
 
-- Dark title and section slides, light content slides, Fira Sans and Fira Mono.
-- Components for the usual technical slides: flows of panels, numbered features, cards, metrics, pipelines, code blocks, component, sequence and state diagrams, database schemas.
-- A gallery of example slides, in Italian or English, to copy and adapt.
+A Beamer theme for presentations that look like developer documentation, and a command that starts a new presentation from it in seconds. The gallery of example slides is there to copy and adapt.
+
+</div>
 
 ![Four slides of the English gallery: title, flow of panels, component diagram, state machine](docs/slides.png)
 
@@ -60,7 +67,6 @@ The accent is the blue `1F6FEB`. To change it for one deck:
 ```
 
 `glow` is the lighter accent used on dark slides.
-
 
 ## License
 
