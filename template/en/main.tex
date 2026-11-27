@@ -1,0 +1,278 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[english]{babel}
+\usepackage{devdeck}
+
+\graphicspath{{figures/}}
+
+\title{@TITLE@}
+\subtitle{@SUBTITLE@}
+\author{@AUTHOR@}
+\institute{@INSTITUTE@}
+\date{\today}
+% Optional logo for a dark background, in figures/: \titlelogo{logo-dark.pdf}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Contents}
+\tableofcontents[hideallsubsections]
+\end{frame}
+
+% Each frame marked "devdeck:example" shows one component of the theme.
+% Copy it, adapt it to your message and remove the marker; delete the ones you do not use.
+
+% =============================================================================
+\section{First section}
+\sectionslide{The subtitle says what the section shows}
+
+% devdeck:example flow of three panels: problem, attempt, solution.
+\begin{frame}{From problem to solution in three steps}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \flowpanel{problem}{0}{41}{56}{Danger}{01}{The problem}{%
+    What goes wrong today, and for whom:\par\vspace{1.5mm}
+    \bullets[Danger]{first risk, second risk, {third risk, with a comma}}}
+  \flowpanel{attempt}{49}{41}{56}{Attention}{02}{A partial solution}{%
+    What it solves and \textbf{what it leaves open}.}
+  \flowpanel{idea}{98}{41}{56}{Accent}{03}{The idea}{%
+    The proposal, in one sentence.}
+  \flowarrow{problem}{attempt}
+  \flowarrow{attempt}{idea}
+\end{tikzpicture}
+\end{frame}
+
+% devdeck:example lead paragraph and six numbered features in two columns.
+\begin{frame}{What it is, in six features}
+\lead{\textbf{One sentence that defines the project.} A second sentence says who uses it and what they get.}
+\vspace{3mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\feature{01}{First feature}{a short description, not a sentence}
+\feature{02}{Second feature}{what it guarantees}
+\feature{03}{Third feature}{who it matters to}
+\end{column}
+\begin{column}{.49\textwidth}
+\feature{04}{Fourth feature}{a short description}
+\feature{05}{Fifth feature}{what it guarantees}
+\feature{06}{Sixth feature}{who it matters to}
+\end{column}
+\end{columns}
+\end{frame}
+
+% devdeck:example lead paragraph and a bulleted list with title and description.
+\begin{frame}{A list of points with title and description}
+\lead{\textbf{The message of the slide:} the list argues it in a few points.}
+\vspace{6mm}
+\feature{\bulletmark}{First point}{the description in one line}\vspace{3mm}
+\feature{\bulletmark}{Second point}{the description in one line}\vspace{3mm}
+\feature{\bulletmark}{Third point}{the description in one line}\vspace{3mm}
+\feature{\bulletmark}{A point without a description}{}
+\end{frame}
+
+% devdeck:example three cards compared; the tone carries meaning, not variety.
+\begin{frame}{Three options compared}
+\lead{Each card has a tone: risk, trade-off, outcome.}
+\vspace{4mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.31\textwidth}
+\card[Danger]{Option A}{The risk that rules it out:\par\vspace{1.5mm}
+\bullets[Danger]{first reason, second reason, third reason}}
+\end{column}
+\begin{column}{.31\textwidth}
+\card[Attention]{Option B}{The trade-off:\par\vspace{1.5mm}
+\bullets[Attention]{what it gains, what it costs, when it pays off}}
+\end{column}
+\begin{column}{.31\textwidth}
+\card[Success]{Option C}{The outcome:\par\vspace{1.5mm}
+\bullets[Success]{first reason, second reason, third reason}}
+\end{column}
+\end{columns}
+\vspace{5mm}
+\feature[Success]{\bulletmark}{The choice: option C}{the deciding reason, in one line}
+\end{frame}
+
+% devdeck:example three key numbers; every number needs a source.
+\begin{frame}{Three numbers that matter}
+\lead{A number on a slide is recounted before the final build.}
+\vspace{5mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.31\textwidth}
+\metric{42}{the first measure}
+\end{column}
+\begin{column}{.31\textwidth}
+\metric[Success]{99\%}{the second measure}
+\end{column}
+\begin{column}{.31\textwidth}
+\metric[Danger]{3 s}{the third measure}
+\end{column}
+\end{columns}
+\vspace{6mm}
+\heading{Where they come from}\vspace{2mm}
+\bullets{the first from a citable source, the second from a repeatable measurement, the third from an official document}
+\end{frame}
+
+% =============================================================================
+\section{Second section}
+\sectionslide{Components to explain a system}
+
+% devdeck:example two pipelines of four steps; the number in [] highlights a step.
+\begin{frame}{The flow of a request}
+\vspace{1mm}
+\heading[side note]{Creation: from request to result}\vspace{2mm}
+{\centering\pipeline{Request/\cmd{POST} $\rightarrow$ \cmd{202}, Check/{verifies\\permissions}, Work/{creates\\the resources}, Ready/{answers\\the client}}\par}
+\vspace{4mm}
+\heading[\cmd{DELETE} is repeatable]{Deletion: the reverse path}\vspace{2mm}
+{\centering\pipeline[3]{Request/\cmd{DELETE} $\rightarrow$ \cmd{202}, Resources/{deletes\\the resources}, Key step/{highlighted\\with [3]}, Done/{nothing\\left}}\par}
+\end{frame}
+
+% devdeck:example code or configuration block, explained beside it.
+\begin{frame}{The configuration: config.json}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{.5\textwidth}
+\codeblock{%
+\{\\
+\quad \textquotedbl{}\textcolor{Accent}{name}\textquotedbl{}: \textquotedbl{}demo\textquotedbl{},\\
+\quad \textquotedbl{}\textcolor{Accent}{port}\textquotedbl{}: 8080,\\
+\quad \textquotedbl{}\textcolor{Accent}{password}\textquotedbl{}: \textquotedbl{}\dots\textquotedbl{}\\
+\}}
+\end{column}
+\begin{column}{.46\textwidth}
+\heading{What it holds}\vspace{4mm}
+\feature{\bulletmark}{\cmd{name}}{required: identifies the instance}
+\feature{\bulletmark}{\cmd{port}}{optional: 8080 when missing}
+\feature{\bulletmark}{\cmd{password}}{masked on the slide}
+\end{column}
+\end{columns}
+\end{frame}
+
+% devdeck:example component diagram: nodes, group, calls and read-only access, legend.
+\begin{frame}{Components and boundaries}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[deck node,minimum width=26mm,minimum height=11mm] (client) at (13,-8) {\nodetext{Client}{the caller}};
+  \node[deck node,minimum width=26mm,minimum height=11mm] (dashboard) at (13,-30) {\nodetext{Dashboard}{read only}};
+  \node[deck node=Accent,minimum width=34mm,minimum height=33mm] (server) at (56,-19) {\nodetext{Server}{the core\\of the system}};
+  \draw[deck group=Violet] (84,4) rectangle (136,-42);
+  \node[deck group label=Violet] at (86,4) {external services};
+  \node[deck node,minimum width=40mm,minimum height=11mm] (auth) at (110,-8) {\nodetext{Authentication}{validates the token}};
+  \node[deck node,minimum width=40mm,minimum height=11mm] (db) at (110,-30) {\nodetext{Database}{the state}};
+  \draw[deck arrow] (client.east) -- (client.east -| server.west) node[midway,above,deck label] {HTTP};
+  \draw[deck read] (dashboard.east) -- (dashboard.east -| server.west);
+  \draw[deck arrow] (auth.west -| server.east) -- (auth.west);
+  \draw[deck arrow] (db.west -| server.east) -- (db.west);
+\end{tikzpicture}
+\par\vspace{5mm}
+\diagramlegend{\legendcall{call}\qquad\legendread{read only}}
+\end{frame}
+
+% devdeck:example sequence diagram with lifelines.
+\begin{frame}{Who calls whom, in order}
+\vspace{3mm}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \foreach \name/\x/\title/\detail in {cli/0/Client/{on the laptop}, auth/45/Authentication/\cmd{/identity}, srv/90/Server/\cmd{/api}}{
+    \node[deck node,minimum width=32mm,minimum height=11mm] (\name) at (\x,0) {\nodetext{\title}{\detail}};
+    \draw[deck lifeline] (\name.south) -- (\x,-50);
+  }
+  \draw[deck arrow] (0,-15) -- (45,-15) node[midway,above,deck label] {credentials};
+  \draw[deck read] (45,-25) -- (0,-25) node[midway,above,deck label] {token};
+  \draw[deck arrow] (0,-35) -- (90,-35) node[pos=.75,above,deck label] {\cmd{X-Auth-Token}};
+  \draw[deck arrow] (90,-45) -- (45,-45) node[midway,above,deck label] {validates the token};
+\end{tikzpicture}
+\end{frame}
+
+% devdeck:example state machine: the normal path in a row, errors below.
+\begin{frame}{The states of a resource}
+\lead{Every wait has its own state; every state can end in an error.}
+\vspace{6mm}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[deck state=Accent] (creating) at (11,0) {CREATING};
+  \node[deck state=Success] (active) at (50,0) {ACTIVE};
+  \node[deck state] (deleting) at (89,0) {DELETING};
+  \node[deck state,fill=Rule] (deleted) at (128,0) {DELETED};
+  \node[deck state=Danger,minimum width=100mm] (error) at (50,-26) {ERROR\ \ {\sffamily\mdseries\color{Muted}the resources stay for diagnosis}};
+  \draw[deck arrow] (creating) -- (active) node[midway,above,deck label] {ready};
+  \draw[deck arrow] (active) -- (deleting) node[midway,above,deck label] {\cmd{DELETE}};
+  \draw[deck arrow] (deleting) -- (deleted) node[midway,above,deck label] {deleted};
+  \draw[deck arrow=Danger] (creating.south) -- (creating.south |- error.north);
+  \draw[deck arrow=Danger] (active.south) -- (active.south |- error.north);
+  \draw[deck arrow=Danger] (deleting.south) -- (deleting.south |- error.north);
+  \node[deck label,anchor=west,align=left] at (12,-13) {creation\\failed};
+  \node[deck label,anchor=west,align=left] at (51,-13) {removed\\from outside};
+  \node[deck label,anchor=west,align=left] at (90,-13) {deletion\\failed};
+\end{tikzpicture}
+\end{frame}
+
+% devdeck:example why some data is kept and its shape: features and a table schema.
+\begin{frame}{The database}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.43\textwidth}
+\heading{Why it exists}
+{\fontsize{10pt}{12pt}\selectfont\color{Muted}what nothing else keeps}\par\vspace{4mm}
+\feature{01}{Links}{between external resources}
+\feature{02}{Request}{the parameters received}
+\feature{03}{History}{kept after deletion}
+\end{column}
+\begin{column}{.54\textwidth}
+\heading{Schema}
+{\fontsize{10pt}{12pt}\selectfont\color{Muted}relational SQL: one table}\par\vspace{3mm}
+\dbtable{items}{%
+  identity & id, project\_id, user\_id \\
+  resources & resource\_id \\
+  state & status, fault \\
+  times & created\_at, updated\_at \\
+   & deleted\_at \\
+}
+\end{column}
+\end{columns}
+\end{frame}
+
+% devdeck:example numbered steps and bullets side by side, with pill tags.
+\begin{frame}{How to use it}
+\lead{Four steps to start, four checks before delivery.}
+\vspace{6mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\textwidth}
+\heading[\pill{setup}]{Steps}\vspace{3mm}
+\steps{Install the client, Write the configuration, Run the command, {Wait for \cmd{ACTIVE}, then work}}
+\end{column}
+\begin{column}{.48\textwidth}
+\heading[\pill[Success]{check}]{What to check}\vspace{3mm}
+\bullets[Success]{the build exits 0, no warnings in the log, every slide seen as an image, the numbers recounted}
+\end{column}
+\end{columns}
+\end{frame}
+
+\pauseslide{Live Demo}{\$ make demo}
+
+% =============================================================================
+\section{Conclusion}
+\sectionslide{What is left out}
+
+% devdeck:example known limits in two columns, in the Danger tone.
+\begin{frame}{Known limits}
+\vspace{4mm}
+{\fontsize{11pt}{14pt}\selectfont
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.48\textwidth}
+\feature[Danger]{01}{First limit}{}
+\vspace{4mm}
+\bullets[Danger]{Where it comes from, What it implies, Who it affects}
+\vspace{5mm}
+{\color{Muted}Comparison: \textbf{a number with a source}\par}
+\end{column}
+\begin{column}{.48\textwidth}
+\feature[Danger]{02}{Second limit}{}
+\vspace{4mm}
+\bullets[Danger]{Where it comes from, What it implies}
+\end{column}
+\end{columns}\par}
+\end{frame}
+
+\pauseslide{Thank you}{}
+
+\end{document}

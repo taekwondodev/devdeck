@@ -1,0 +1,297 @@
+% devdeck Beamer theme.
+% Dark title, section and pause slides, light content slides, Fira Sans and Fira Mono.
+% The look is developer documentation: color carries meaning, monospace marks code.
+%
+% Options:
+%   accent=<HTML>  structure, code and arrows on light slides (default 1F6FEB)
+%   glow=<HTML>    the accent on dark slides (default 58A6FF)
+% Example: \usepackage[accent=8250DF,glow=B392F0]{devdeck}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{devdeck}[2026/11/27 devdeck Beamer theme]
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{family=devdeck,prefix=dd@opt@}
+\DeclareStringOption[1F6FEB]{accent}
+\DeclareStringOption[58A6FF]{glow}
+\ProcessKeyvalOptions*
+
+\RequirePackage[sfdefault]{FiraSans}
+\RequirePackage{FiraMono}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{tikz}
+\RequirePackage{xparse}
+\RequirePackage{array}
+\RequirePackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% ------------------------------------------------------------------ palette
+\definecolor{Ink}{HTML}{0F172A}
+\definecolor{Paper}{HTML}{FFFFFF}
+\definecolor{Muted}{HTML}{64748B}
+\definecolor{Rule}{HTML}{E2E8F0}
+\definecolor{Surface}{HTML}{F8FAFC}
+\definecolor{Night}{HTML}{0D1117}
+\definecolor{Snow}{HTML}{E6EDF3}
+\definecolor{NightMuted}{HTML}{8B949E}
+\definecolor{Glow}{HTML}{\dd@opt@glow}
+% Tones for cards, panels, metrics and lists. Each tone has one meaning:
+%   Accent     structure, code and arrows
+%   Danger     risks and limits
+%   Attention  partial solutions and trade-offs
+%   Success    outcomes and checks
+%   Violet     a secondary distinction only
+\definecolor{Accent}{HTML}{\dd@opt@accent}
+\definecolor{Danger}{HTML}{CF222E}
+\definecolor{Success}{HTML}{1A7F37}
+\definecolor{Violet}{HTML}{8250DF}
+\definecolor{Attention}{HTML}{9A6700}
+
+% ------------------------------------------------------------------ beamer
+\setbeamercolor{normal text}{fg=Ink,bg=Paper}
+\setbeamercolor{background canvas}{bg=Paper}
+\setbeamercolor{frametitle}{fg=Ink}
+\setbeamercolor{title}{fg=Snow}
+\setbeamercolor{structure}{fg=Accent}
+\setbeamercolor{itemize item}{fg=Accent}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\raisebox{.25ex}{\rule{1ex}{1ex}}}
+\setbeamersize{text margin left=10mm,text margin right=10mm}
+\setbeamerfont{normal text}{size=\fontsize{11pt}{14pt}\selectfont}
+\setbeamerfont{frametitle}{size=\fontsize{19pt}{22pt}\selectfont,series=\bfseries}
+
+\AtBeginDocument{\frenchspacing}
+\newcommand{\dd@two}[1]{\ifnum#1<10 0\fi\number#1}
+\newcommand{\dd@secnum}{\dd@two{\value{section}}}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{2.5mm}%
+  \ifnum\value{section}>0
+    {\ttfamily\fontsize{8pt}{9pt}\selectfont\color{Accent}\dd@secnum\ /\ \secname}\par\vspace{1mm}%
+  \fi
+  {\usebeamerfont{frametitle}\insertframetitle\par}\vspace{.5mm}%
+}
+
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hspace{10mm}%
+    {\ttfamily\fontsize{7pt}{8pt}\selectfont\color{Muted}\frenchspacing\inserttitle\ifnum\value{section}>0\ \textperiodcentered\ \secname\fi}\hfill
+    {\ttfamily\fontsize{7pt}{8pt}\selectfont\color{Muted}\insertframenumber/\inserttotalframenumber}\hspace{10mm}}%
+  \vspace{3mm}%
+}
+
+% Each table-of-contents row, number included, links to its section slide.
+% Beamer defines \inserttocsection as \hyperlink{<target>}{<name>}; take the target from it.
+\setbeamertemplate{section in toc}{\expandafter\dd@tocrow\inserttocsection}
+\def\dd@tocrow\hyperlink#1#2{%
+  \leavevmode\hyperlink{#1}{{\ttfamily\fontsize{11pt}{14pt}\selectfont\color{Accent}\dd@two{\inserttocsectionnumber}}%
+  \hspace{4mm}{\fontsize{14pt}{18pt}\selectfont\color{Ink}#2}}\par\vspace{1mm}%
+}
+
+% Title page: \titlelogo{file} sets an optional logo for a dark background.
+\let\dd@logo\@empty
+\newcommand{\titlelogo}[1]{\def\dd@logo{#1}}
+
+% Nodes with large text reset \spaceskip: TikZ align=left shrinks interword spaces otherwise.
+% The title block grows upward from above the author, so a two-line title does not reach it.
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[Night] (current page.south west) rectangle (current page.north east);
+    \ifx\dd@logo\@empty\else
+      \node[anchor=east] at ([xshift=-9mm,yshift=8mm]current page.east) {\includegraphics[width=40mm]{\dd@logo}};
+    \fi
+    \node[anchor=south west,text width=.7\paperwidth,align=left] at ([xshift=12mm,yshift=33mm]current page.south west) {\hyphenpenalty=10000\spaceskip=0pt\xspaceskip=0pt\rightskip=0pt plus 1fil%
+      {\color{Snow}\fontsize{40pt}{44pt}\selectfont\bfseries\inserttitle\par}\vspace{6mm}
+      {\color{Snow}\fontsize{14pt}{18pt}\selectfont\insertsubtitle\par}};
+    \node[anchor=south west,align=left] at ([xshift=12mm,yshift=12mm]current page.south west) {%
+      {\color{Snow}\fontsize{10pt}{12pt}\selectfont\bfseries\insertauthor}\\[1mm]
+      {\color{NightMuted}\fontsize{8pt}{10pt}\selectfont\insertinstitute\ \ \textperiodcentered\ \ \insertdate}};
+  \end{tikzpicture}%
+}
+
+% Section divider. Place right after \section: \sectionslide{subtitle}
+\newcommand{\sectionslide}[1]{%
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[Night] (current page.south west) rectangle (current page.north east);
+    \node[anchor=west,text width=.86\paperwidth,align=left] at ([xshift=12mm,yshift=2mm]current page.west) {\hyphenpenalty=10000\exhyphenpenalty=10000\spaceskip=0pt\xspaceskip=0pt\rightskip=0pt plus 1fil%
+      {\ttfamily\fontsize{14pt}{16pt}\selectfont\color{Glow}\dd@secnum\par}\vspace{3mm}
+      {\color{Snow}\fontsize{32pt}{36pt}\selectfont\bfseries\secname\par}\vspace{4mm}
+      {\color{NightMuted}\fontsize{14pt}{18pt}\selectfont #1\par}};
+    \draw[Glow,line width=1.2pt] ([xshift=12mm,yshift=-26mm]current page.west) -- +(14mm,0);
+  \end{tikzpicture}
+\end{frame}}
+
+% Dark pause slide with a large title and a monospace line, e.g. before a live demo
+% or as the closing slide: \pauseslide{Live demo}{\$ make run}. Leave the line empty to omit it.
+\newcommand{\pauseslide}[2]{%
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[Night] (current page.south west) rectangle (current page.north east);
+    \node[anchor=west,text width=.86\paperwidth,align=left] at ([xshift=12mm,yshift=2mm]current page.west) {\hyphenpenalty=10000\spaceskip=0pt\xspaceskip=0pt\rightskip=0pt plus 1fil%
+      {\color{Snow}\fontsize{40pt}{44pt}\selectfont\bfseries #1\par}\vspace{5mm}
+      {\ttfamily\fontsize{14pt}{16pt}\selectfont\color{Glow}#2\par}};
+    \draw[Glow,line width=1.2pt] ([xshift=12mm,yshift=-22mm]current page.west) -- +(14mm,0);
+  \end{tikzpicture}
+\end{frame}}
+
+% ------------------------------------------------------------------ components
+
+% Inline code, commands, paths and identifiers: \cmd{GET /v1/items}
+\newcommand{\cmd}[1]{{\ttfamily\color{Accent}#1}}
+% A caret that renders inside \cmd; \^{} does not.
+\newcommand{\caret}{{\ttfamily\char94}}
+
+\tcbset{ddbox/.style={enhanced,boxrule=.5pt,colframe=Rule,colback=Surface,arc=1.2mm,
+  left=2.6mm,right=2.6mm,top=1.6mm,bottom=1.8mm,before skip=0pt,after skip=0pt,center}}
+
+% Card: \card[tone][width]{title}{body}. Tone colors the left edge.
+\NewDocumentCommand{\card}{O{Accent} O{\linewidth} m +m}{%
+  \begin{tcolorbox}[ddbox,width=#2,borderline west={1.6pt}{0pt}{#1}]
+    \raggedright{\fontsize{10pt}{12pt}\selectfont\bfseries #3\par}\vspace{1mm}
+    {\fontsize{9pt}{11.5pt}\selectfont #4\par}
+  \end{tcolorbox}%
+}
+
+% Metric: \metric[tone][width]{value}{label}
+\NewDocumentCommand{\metric}{O{Accent} O{\linewidth} m m}{%
+  \begin{tcolorbox}[ddbox,width=#2,halign=center]
+    {\ttfamily\color{#1}\fontsize{26pt}{30pt}\selectfont\bfseries\vphantom{\%}#3\par}\vspace{1mm}
+    {\color{Muted}\fontsize{9pt}{11pt}\selectfont\hyphenpenalty=10000 #4\par}
+  \end{tcolorbox}%
+}
+
+% Numbered list, items separated by commas: \steps[tone]{One, Two, {Three, with a comma}}
+\NewDocumentCommand{\steps}{O{Accent} m}{%
+  \foreach \dd@item [count=\dd@i] in {#2}{%
+    \par\noindent\makebox[7mm][l]{\ttfamily\bfseries\color{#1}\dd@two{\dd@i}}%
+    \parbox[t]{\dimexpr\linewidth-7mm\relax}{\raggedright\leavevmode\dd@item}\par\vspace{1mm}%
+  }%
+}
+
+% Bulleted list, items separated by commas: \bullets[tone]{One, Two, {Three, with a comma}}
+\NewDocumentCommand{\bullets}{O{Accent} m}{%
+  \foreach \dd@item in {#2}{%
+    \par\noindent\makebox[4mm][l]{\color{#1}\rule[.25ex]{.9ex}{.9ex}}%
+    \parbox[t]{\dimexpr\linewidth-4mm\relax}{\raggedright\leavevmode\dd@item}\par\vspace{.8mm}%
+  }%
+}
+
+% Square marker for \feature in a bulleted list.
+\newcommand{\bulletmark}{\rule[.2ex]{1ex}{1ex}}
+
+% Heading inside a slide, with an optional muted note: \heading[note]{title}
+\NewDocumentCommand{\heading}{o m}{\par\noindent{\fontsize{11.5pt}{14pt}\selectfont\bfseries #2}%
+  \IfValueT{#1}{\ \ {\fontsize{10pt}{12pt}\selectfont\color{Muted}#1}}\par}
+
+% Lead paragraph under the frame title: \lead{text}
+\newcommand{\lead}[1]{{\fontsize{11.5pt}{14.5pt}\selectfont\raggedright #1\par}}
+
+% Feature with marker, title and one-line description: \feature[tone]{05}{Title}{Description}.
+% Use \bulletmark as the marker for a bulleted list; leave the description empty to omit it.
+\NewDocumentCommand{\feature}{O{Accent} m m m}{%
+  \par\noindent\makebox[8mm][l]{\ttfamily\bfseries\fontsize{10pt}{12pt}\selectfont\color{#1}#2}%
+  \parbox[t]{\dimexpr\linewidth-8mm\relax}{\raggedright\leavevmode
+    {\fontsize{11pt}{13pt}\selectfont\bfseries #3\par}
+    \if\relax\detokenize{#4}\relax\else{\fontsize{9.5pt}{12pt}\selectfont\color{Muted}#4\strut\par}\fi}\par\vspace{1.2mm}%
+}
+
+% Panel of a left-to-right flow, used inside a tikzpicture with x=1mm,y=1mm:
+%   \flowpanel{name}{x}{width}{height}{tone}{number}{title}{body}
+%   \flowarrow{from}{to}
+\newcommand{\flowpanel}[8]{%
+  \node[anchor=north west,fill=Surface,draw=Rule,line width=.5pt,rounded corners=1.2mm,inner xsep=3.5mm,inner ysep=3mm] (#1) at (#2,0) {%
+    \parbox[t][\dimexpr#4mm-6mm\relax][t]{\dimexpr#3mm-7mm\relax}{\raggedright
+    {\ttfamily\fontsize{8pt}{9pt}\selectfont\color{#5}#6\par}\vspace{1mm}
+    {\fontsize{12pt}{14pt}\selectfont\bfseries #7\par}\vspace{2mm}
+    {\fontsize{10pt}{12.5pt}\selectfont #8\par}}};
+  \draw[#5,line width=1.6pt] ([yshift=-1.2mm]#1.north west) -- ([yshift=1.2mm]#1.south west);%
+}
+\newcommand{\flowarrow}[2]{\draw[-{Stealth[length=2.2mm]},Accent,line width=.9pt] (#1.east) -- (#2.west);}
+
+% Pipeline of four steps, items "Name/detail": \pipeline[highlighted step]{A/a, B/b, C/c, D/d}
+% A detail may break lines with \\ inside braces: C/{first\\second}.
+\NewDocumentCommand{\pipeline}{O{0} m}{%
+  \begin{tikzpicture}[x=1mm,y=1mm,every node/.style={align=center}]
+    \tikzset{ddstep/.style={draw=Rule,fill=Surface,rounded corners=1.2mm,minimum width=29mm,minimum height=16mm,line width=.6pt}}
+    \foreach \dd@name/\dd@desc [count=\dd@i] in {#2}{%
+      \pgfmathsetmacro{\dd@x}{(\dd@i-1)*36}
+      \ifnum\dd@i=#1\relax
+        \node[ddstep,draw=Accent,line width=.9pt] (ddstep\dd@i) at (\dd@x,0) {{\fontsize{11pt}{13pt}\selectfont\bfseries\dd@name}\\[1mm]{\fontsize{9pt}{10.5pt}\selectfont\color{Muted}\begin{tabular}{@{}c@{}}\dd@desc\end{tabular}}};
+      \else
+        \node[ddstep] (ddstep\dd@i) at (\dd@x,0) {{\fontsize{11pt}{13pt}\selectfont\bfseries\dd@name}\\[1mm]{\fontsize{9pt}{10.5pt}\selectfont\color{Muted}\begin{tabular}{@{}c@{}}\dd@desc\end{tabular}}};
+      \fi
+      \node[anchor=south west,inner xsep=0pt,font=\ttfamily\fontsize{7pt}{8pt}\selectfont,text=Muted] at (ddstep\dd@i.north west) {\dd@two{\dd@i}};
+      \ifnum\dd@i>1
+        \pgfmathtruncatemacro{\dd@j}{\dd@i-1}
+        \draw[-{Stealth[length=2mm]},Accent,line width=.8pt] (ddstep\dd@j) -- (ddstep\dd@i);
+      \fi
+    }
+  \end{tikzpicture}%
+}
+
+% Code panel: \codeblock[width]{lines}. Break lines with \\, indent with \quad,
+% write a double quote as \textquotedbl{} and braces as \{ \}.
+\NewDocumentCommand{\codeblock}{O{\linewidth} +m}{%
+  \begin{tcolorbox}[ddbox,width=#1,left=4mm,right=4mm,top=3mm,bottom=3mm]
+    {\ttfamily\fontsize{10.5pt}{14pt}\selectfont\raggedright #2\par}
+  \end{tcolorbox}%
+}
+
+% Monospace pill for a tag or a short identifier: \pill[tone]{text}
+\NewDocumentCommand{\pill}{O{Accent} m}{%
+  \tikz[baseline=(t.base)]\node[draw=#1,text=#1,rounded corners=.8mm,line width=.5pt,inner xsep=1.1mm,inner ysep=.6mm,font=\ttfamily\fontsize{7pt}{8pt}\selectfont] (t) {#2};%
+}
+
+% Image on a white panel: \figpanel{width}{file}
+\newcommand{\figpanel}[2]{{\centering\begin{tikzpicture}
+  \node[inner sep=2.2mm,fill=white,draw=Rule,line width=.5pt,rounded corners=1.2mm] {\includegraphics[width=#1]{#2}};
+\end{tikzpicture}\par}}
+
+% Database table schema: \dbtable{name}{label & columns \\ ...}.
+% Labels in muted sans, columns in monospace; leave a label empty to continue the row above.
+\NewDocumentCommand{\dbtable}{m +m}{%
+  \begin{tikzpicture}
+    \node[draw=Rule,fill=Surface,line width=.7pt,rounded corners=1.2mm,inner xsep=3mm,inner ysep=2.4mm] {%
+      \begin{tabular}{@{}>{\fontsize{9pt}{11pt}\selectfont\color{Muted}}l@{\hspace{4mm}}>{\ttfamily\fontsize{9pt}{11pt}\selectfont}l@{}}
+        \multicolumn{2}{@{}l}{\ttfamily\bfseries\fontsize{11pt}{13pt}\selectfont\color{Accent}#1}\\[1.2mm]
+        #2
+      \end{tabular}};
+  \end{tikzpicture}}
+
+% Legend line under a diagram: \diagramlegend{\legendcall{a call}\qquad\legendread{read only}}
+\newcommand{\diagramlegend}[1]{{\fontsize{10pt}{12.5pt}\selectfont\raggedright #1\par}}
+\newcommand{\legendcall}[1]{\textcolor{Accent}{\rule[.6ex]{6mm}{.8pt}}\ #1}
+\newcommand{\legendread}[1]{\textcolor{Muted}{\rule[.6ex]{1.6mm}{.7pt}\,\rule[.6ex]{1.6mm}{.7pt}\,\rule[.6ex]{1.6mm}{.7pt}}\ #1}
+
+% ------------------------------------------------------------------ diagrams
+% TikZ styles for diagrams drawn with x=1mm,y=1mm. Labels use the slide language.
+%   deck node[=tone]        box; the tone colors the border (default: neutral)
+%   deck state[=tone]       a state of a state machine, monospace
+%   deck group[=tone]       dashed frame around related nodes
+%   deck group label[=tone] title placed on a group's top edge (anchor=west)
+%   deck arrow[=tone]       solid arrow: a call or a transition (default Accent)
+%   deck read               dashed muted arrow: read only, or a reference
+%   deck label              9pt muted text on or beside an arrow
+%   deck lifeline           dotted vertical line under a participant of a sequence diagram
+% Node text: \nodetext{title}{detail}; leave the detail empty to omit it. Both may break lines with \\.
+\tikzset{
+  deck node/.style={draw=#1,fill=Surface,line width=.7pt,rounded corners=1.2mm,align=center,
+    inner xsep=1.5mm,inner ysep=1.4mm,font=\fontsize{10.5pt}{12.5pt}\selectfont},
+  deck node/.default=Rule,
+  deck state/.style={deck node=#1,font=\ttfamily\bfseries\fontsize{10pt}{12pt}\selectfont,
+    minimum width=22mm,minimum height=9mm,inner xsep=.8mm},
+  deck state/.default=Rule,
+  deck group/.style={draw=#1,dashed,line width=.6pt,rounded corners=1.6mm},
+  deck group/.default=Rule,
+  deck group label/.style={anchor=west,fill=Paper,inner xsep=1.2mm,inner ysep=.4mm,text=#1,
+    font=\fontsize{9.5pt}{11pt}\selectfont\bfseries},
+  deck group label/.default=Ink,
+  deck arrow/.style={-{Stealth[length=2mm]},draw=#1,line width=.8pt},
+  deck arrow/.default=Accent,
+  deck read/.style={-{Stealth[length=2mm]},draw=Muted,dashed,line width=.7pt},
+  deck label/.style={text=Muted,align=center,inner sep=.8mm,font=\fontsize{9pt}{10.5pt}\selectfont},
+  deck lifeline/.style={draw=Rule,dotted,line width=.8pt},
+}
+\NewDocumentCommand{\nodetext}{m m}{\begin{tabular}{@{}c@{}}%
+  \bfseries\begin{tabular}{@{}c@{}}#1\end{tabular}%
+  \IfBlankF{#2}{\\[.4mm]\mdseries\fontsize{9pt}{10.5pt}\selectfont\color{Muted}\begin{tabular}{@{}c@{}}#2\end{tabular}}%
+\end{tabular}}

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Build main.pdf, fail on LaTeX errors or overfull boxes, and render slides as PNG.
+#
+#   ./check          build and render every slide
+#   ./check 7        build and render slide 7
+#   ./check 7 9      build and render slides 7 to 9
+#
+# Each run renders into a new directory, so an image viewer never shows a stale cached render.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+if ! latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex >/dev/null 2>&1; then
+  grep -n -A4 '^!' main.log >&2 || tail -n 30 main.log >&2
+  echo "check: build failed" >&2
+  exit 1
+fi
+
+if grep -nE '^!|Overfull' main.log >&2; then
+  echo "check: errors or overfull boxes in main.log (see the lines above)" >&2
+  exit 1
+fi
+
+first=${1:-1}
+last=${2:-${1:-$(pdfinfo main.pdf | awk '/^Pages:/ {print $2}')}}
+tmp=${TMPDIR:-/tmp}
+out=$(mktemp -d "${tmp%/}/deck-render-XXXXXX")
+pdftoppm -r 150 -png -f "$first" -l "$last" main.pdf "$out/slide"
+echo "check: build ok, slides $first-$last rendered in $out"
+ls "$out"/*.png

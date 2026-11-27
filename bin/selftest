@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Scaffold an Italian and an English deck with new-deck and build both with ./check.
+# Prints the directories with the rendered slides; inspect them after changing the theme or a template.
+set -euo pipefail
+root=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+tmp=${TMPDIR:-/tmp}
+work=$(mktemp -d "${tmp%/}/devdeck-selftest-XXXXXX")
+
+for lang in it en; do
+  "$root/bin/new-deck" --lang "$lang" --no-git \
+    --title "R&D: 100% di_test #1" --subtitle "Sottotitolo {con} ~ e ^" \
+    --author "Ada Lovelace" --institute "Università" "$work/$lang" </dev/null >/dev/null
+  if grep -n '@[A-Z]*@' "$work/$lang/main.tex" "$work/$lang/AGENTS.md"; then
+    echo "selftest: $lang placeholders left unreplaced" >&2
+    exit 1
+  fi
+  echo "selftest: $lang"
+  out=$("$work/$lang/check")
+  echo "${out%%$'\n'*}"
+done
+
+if cmp -s <(grep -c . "$root/template/it/main.tex") <(grep -c . "$root/template/en/main.tex"); then :; else
+  echo "selftest: it and en templates have a different number of lines" >&2
+  exit 1
+fi
+echo "selftest: ok ($work)"

@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# Create a new devdeck presentation folder that builds with ./check.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+usage: new-deck [options] DIR
+
+Create DIR with a devdeck Beamer presentation: main.tex (a gallery of example
+slides to adapt), devdeck.sty, ./check, AGENTS.md and a git repository.
+
+options:
+  --lang it|en        slide language (asked when missing in a terminal)
+  --title TEXT        presentation title
+  --subtitle TEXT     subtitle
+  --author TEXT       author (default: git config user.name)
+  --institute TEXT    institution, shown under the author
+  --no-git            do not run git init
+  -h, --help          show this help
+
+In a terminal, missing values are asked interactively. Without a terminal,
+--lang is required and other missing values become placeholders.
+EOF
+}
+
+root=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+template="$root/template"
+
+lang="" title="" subtitle="" author="" institute="" git=1 dir=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --lang) lang=${2:?--lang needs a value}; shift 2 ;;
+    --title) title=${2?}; shift 2 ;;
+    --subtitle) subtitle=${2?}; shift 2 ;;
+    --author) author=${2?}; shift 2 ;;
+    --institute) institute=${2?}; shift 2 ;;
+    --no-git) git=0; shift ;;
+    -h|--help) usage; exit 0 ;;
+    -*) echo "new-deck: unknown option $1" >&2; usage >&2; exit 2 ;;
+    *) [ -z "$dir" ] || { echo "new-deck: only one DIR" >&2; exit 2; }; dir=$1; shift ;;
+  esac
+done
+
+[ -n "$dir" ] || { usage >&2; exit 2; }
+if [ -e "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then
+  echo "new-deck: $dir exists and is not empty" >&2
+  exit 1
+fi
+
+interactive=0
+[ -t 0 ] && [ -t 1 ] && interactive=1
+
+if [ -z "$lang" ]; then
+  if [ $interactive -eq 1 ]; then
+    read -r -p "Lingua delle slide / Slide language [it/en] (it): " lang
+    lang=${lang:-it}
+  else
+    echo "new-deck: --lang it|en is required without a terminal" >&2
+    exit 2
+  fi
+fi
+case "$lang" in
+  it) language=Italian ;;
+  en) language=English ;;
+  *) echo "new-deck: --lang must be it or en, not '$lang'" >&2; exit 2 ;;
+esac
+
+git_author=$(git config user.name 2>/dev/null || true)
+if [ "$lang" = it ]; then
+  q_title="Titolo" q_subtitle="Sottotitolo" q_author="Autore" q_institute="Istituto"
+  d_title="Titolo" d_subtitle="Sottotitolo" d_author=${git_author:-Nome Cognome} d_institute="Istituto"
+else
+  q_title="Title" q_subtitle="Subtitle" q_author="Author" q_institute="Institution"
+  d_title="Title" d_subtitle="Subtitle" d_author=${git_author:-Your Name} d_institute="Institution"
+fi
+
+ask() { # ask VAR QUESTION DEFAULT: prompt only when VAR is empty and a terminal is attached
+  local var=$1 question=$2 default=$3 answer
+  if [ -z "${!var}" ]; then
+    if [ $interactive -eq 1 ]; then
+      read -r -p "$question ($default): " answer
+      printf -v "$var" '%s' "${answer:-$default}"
+    else
+      printf -v "$var" '%s' "$default"
+    fi
+  fi
+}
+ask title "$q_title" "$d_title"
+ask subtitle "$q_subtitle" "$d_subtitle"
+ask author "$q_author" "$d_author"
+ask institute "$q_institute" "$d_institute"
+
+# Escape the characters LaTeX treats as special, so any title compiles.
+latex_escape() {
+  printf '%s' "$1" | perl -pe 'my %m = ("\\" => "\\textbackslash{}", "~" => "\\textasciitilde{}", "^" => "\\textasciicircum{}");
+    s/([\\~^&%\$#_{}])/exists $m{$1} ? $m{$1} : "\\$1"/ge'
+}
+
+mkdir -p "$dir/figures"
+cp "$template/devdeck.sty" "$dir/devdeck.sty"
+cp "$template/check" "$dir/check"
+chmod +x "$dir/check"
+cp "$template/gitignore" "$dir/.gitignore"
+touch "$dir/figures/.gitkeep"
+
+DD_TITLE=$(latex_escape "$title") DD_SUBTITLE=$(latex_escape "$subtitle") \
+DD_AUTHOR=$(latex_escape "$author") DD_INSTITUTE=$(latex_escape "$institute") \
+  perl -pe 's/\@TITLE\@/$ENV{DD_TITLE}/g; s/\@SUBTITLE\@/$ENV{DD_SUBTITLE}/g;
+    s/\@AUTHOR\@/$ENV{DD_AUTHOR}/g; s/\@INSTITUTE\@/$ENV{DD_INSTITUTE}/g' \
+  "$template/$lang/main.tex" > "$dir/main.tex"
+
+DD_TITLE=$title DD_LANGUAGE=$language \
+  perl -pe 's/\@TITLE\@/$ENV{DD_TITLE}/g; s/\@LANGUAGE\@/$ENV{DD_LANGUAGE}/g' \
+  "$template/AGENTS.md" > "$dir/AGENTS.md"
+
+if [ $git -eq 1 ] && command -v git >/dev/null; then
+  git -C "$dir" init -q
+fi
+
+echo "new-deck: created $dir ($language)"
+echo "  cd $dir && ./check     build main.pdf and render the slides"
